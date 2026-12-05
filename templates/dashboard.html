@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI HR System | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <h2>AI HR System</h2>
+
+            <p class="sidebar-role">
+                {{ user.role | upper }} PORTAL
+            </p>
+
+            <nav>
+                <a href="#assistant">AI Assistant</a>
+                <a href="#profile">My Profile</a>
+                <a href="#permissions">My Permissions</a>
+            </nav>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            <header class="dashboard-header">
+
+                <div>
+                    <h1>Welcome, {{ user.name }}</h1>
+
+                    <p>Autonomous AI HR Management System</p>
+                </div>
+
+                <span class="role-badge">
+                    {{ user.role | upper }}
+                </span>
+
+            </header>
+
+
+            <!-- AI ASSISTANT -->
+
+            <section class="profile-card" id="assistant">
+
+                <h2>AI Assistant</h2>
+
+                <p class="section-description">
+                    Manage your HR activities through conversation.
+                </p>
+
+                <div id="chatMessages">
+
+                    <div class="feature-card">
+
+                        <h3>AI Assistant</h3>
+
+                        <p>
+                            Hello, {{ user.name }}!
+                            How can I help you today?
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <br>
+
+                <div class="form-group">
+
+                    <label for="messageInput">
+                        Your Message
+                    </label>
+
+                    <input type="text"
+                           id="messageInput"
+                           placeholder="Ask your AI Assistant..."
+                           disabled>
+
+                </div>
+
+                <button class="login-button"
+                        id="sendButton"
+                        type="button"
+                        disabled>
+
+                    Send Message
+
+                </button>
+
+                <br><br>
+
+                <p class="section-description">
+                    AI Assistant integration is coming next.
+                </p>
+
+            </section>
+
+
+            <!-- ROLE-BASED ASSISTANT CAPABILITIES -->
+
+            <section class="profile-card">
+
+                <h2>What can you ask AI Assistant?</h2>
+
+                <div class="feature-grid">
+
+                    <div class="feature-card">
+                        <h3>Leave Management</h3>
+                        <p>Check leave balance and apply for leave.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>HR Requests</h3>
+                        <p>Create and track your HR requests.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Company Policies</h3>
+                        <p>Ask questions about company policies.</p>
+                    </div>
+
+                    {% if user.role == "manager" %}
+
+                        <div class="feature-card">
+                            <h3>Team Management</h3>
+                            <p>View your team members and availability.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <h3>Request Approvals</h3>
+                            <p>Approve or reject assigned requests.</p>
+                        </div>
+
+                    {% elif user.role == "hr" %}
+
+                        <div class="feature-card">
+                            <h3>Employee Management</h3>
+                            <p>Access and manage employee records.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <h3>Leave Allocation</h3>
+                            <p>Manage employee leave balances.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <h3>HR Ticket Management</h3>
+                            <p>Review and resolve HR requests.</p>
+                        </div>
+
+                    {% elif user.role == "admin" %}
+
+                        <div class="feature-card">
+                            <h3>User Management</h3>
+                            <p>Create and manage user accounts.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <h3>Role Management</h3>
+                            <p>Manage user roles and accessibility.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <h3>Audit Logs</h3>
+                            <p>Review system activities.</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+
+            <!-- EMPLOYEE PROFILE -->
+
+            <section class="profile-card" id="profile">
+
+                <h2>Employee Information</h2>
+
+                <div class="profile-grid">
+
+                    <div>
+                        <label>Employee Code</label>
+                        <p>{{ user.employee_code }}</p>
+                    </div>
+
+                    <div>
+                        <label>Full Name</label>
+                        <p>{{ user.name }}</p>
+                    </div>
+
+                    <div>
+                        <label>Email</label>
+                        <p>{{ user.email }}</p>
+                    </div>
+
+                    <div>
+                        <label>Department</label>
+                        <p>{{ user.department }}</p>
+                    </div>
+
+                    <div>
+                        <label>Designation</label>
+                        <p>{{ user.designation }}</p>
+                    </div>
+
+                    <div>
+                        <label>System Role</label>
+                        <p>{{ user.role | title }}</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ROLE-BASED PERMISSIONS -->
+
+            <section class="profile-card" id="permissions">
+
+                <h2>Role-Based Permissions</h2>
+
+                <div class="permission-list">
+
+                    {% for permission in user.permissions %}
+
+                        <span class="permission-tag">
+
+                            {{ permission | replace("_", " ") | title }}
+
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
